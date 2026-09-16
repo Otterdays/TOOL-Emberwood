@@ -1,0 +1,14 @@
+{
+  "AppVersion": "2.2.1.0",
+  "Title": "Emberwood",
+  "Thumbnail": "forest.png",
+  "Preview": null,
+  "Desc": "Living travelers, a shared forest breeze, flowing fire, rare shooting stars and gentle campfire audio.",
+  "Author": "Custom wallpaper",
+  "License": null,
+  "Contact": null,
+  "Type": 1,
+  "FileName": "index.html",
+  "Arguments": "--pause-event true",
+  "IsAbsolutePath": false
+}

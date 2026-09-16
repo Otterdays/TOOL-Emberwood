@@ -1,0 +1,10 @@
+{
+  "speed":{"type":"slider","text":"Motion speed","min":0.25,"max":2,"step":0.05,"value":1},
+  "embers":{"type":"slider","text":"Embers","min":0,"max":110,"step":1,"value":70},
+  "mist":{"type":"slider","text":"Valley mist","min":0,"max":100,"step":1,"value":45},
+  "characters":{"type":"slider","text":"Breathing and head movement","min":0,"max":100,"step":1,"value":65},
+  "wind":{"type":"slider","text":"Forest breeze","min":0,"max":100,"step":1,"value":55},
+  "shootingStars":{"type":"checkbox","text":"Occasional shooting stars","value":true},
+  "audioEnabled":{"type":"checkbox","text":"Campfire audio","value":true},
+  "volume":{"type":"slider","text":"Campfire volume","min":0,"max":100,"step":1,"value":22}
+}

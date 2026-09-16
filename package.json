@@ -1,0 +1,13 @@
+{
+  "name": "emberwood-wallpaper",
+  "version": "2.1.0",
+  "private": true,
+  "scripts": {
+    "build": "node tools/build.cjs",
+    "test": "node tools/verify.cjs",
+    "pack": "node tools/pack.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

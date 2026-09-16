@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Emberwood • Living Wallpaper</title>
+  <link rel="stylesheet" href="wallpaper.css">
+</head>
+<body>
+  <img id="scene" src="forest.png" alt="Two travelers beside a fire in a moonlit Nordic forest">
+  <canvas id="living"></canvas>
+  <canvas id="fire"></canvas>
+  <canvas id="air"></canvas>
+  <audio id="campfire" src="campfire.wav" preload="auto" loop></audio>
+  <div id="preview-controls" hidden>
+    <button id="sound-toggle" type="button">Enable campfire sound</button>
+    <label>Volume <input id="sound-volume" aria-label="Campfire volume" type="range" min="0" max="100" value="22"></label>
+    <button id="star-preview" type="button">Shooting star</button>
+    <span id="sound-status" role="status"></span>
+  </div>
+  <script src="wallpaper-defaults.js"></script>
+  <script src="forest-source.js"></script>
+  <script src="wallpaper.js"></script>
+</body>
+</html>

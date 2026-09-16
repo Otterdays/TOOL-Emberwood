@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pixel Voxel Squirrel</title>
+<style>
+  html, body {
+    margin: 0; padding: 0;
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: transparent; /* keeps it transparent for layering */
+  }
+
+  /* ---- OPTIONAL: combine with your own background image ----
+     Lively only shows ONE wallpaper layer per monitor, so to see the
+     squirrel sitting IN your forest/viking scene, this file needs to
+     BE that scene. Drop your background image next to this file
+     (same folder) and uncomment the line below with its filename. */
+  /* body { background: url('background.jpg') center center / cover no-repeat; } */
+
+  canvas { display: block; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+/* ---------------- tweakables ---------------- */
+const SQUIRREL_COUNT = 1;      // add more squirrels if you want a family
+const GROUND_Y_PCT    = 0.87;  // 0 = top of screen, 1 = bottom. Match to your scene's floor line.
+const UNIT_DIVISOR    = 120;   // bigger number = smaller squirrel
+
+const C = {
+  bodyDark:  '#4a2c17',
+  bodyMain:  '#8a5a30',
+  bodyLight: '#b3794a',
+  bellyMain: '#e8c99a',
+  bellyLight:'#f5e2bd',
+  tailBase:  '#4a2c17',
+  tailMid:   '#8a5a30',
+  tailTip:   '#e8c99a',
+  earColor:  '#6b4423',
+  eyeColor:  '#1a1a1a',
+  noseColor: '#2b1710'
+};
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+function rand(a, b) { return a + Math.random() * (b - a); }
+
+function makeSquirrel() {
+  return {
+    x: rand(canvas.width * 0.15, canvas.width * 0.85),
+    dir: Math.random() < 0.5 ? -1 : 1,
+    state: 'idle',
+    stateT: 0,
+    stateDur: rand(2, 4),
+    vx: 0,
+    blinkCooldown: rand(2, 5),
+    blinking: false,
+    blinkT: 0,
+    seed: Math.random() * 100
+  };
+}
+
+const squirrels = Array.from({ length: SQUIRREL_COUNT }, makeSquirrel);
+
+function updateSquirrel(sq, dt) {
+  sq.stateT += dt;
+  sq.blinkCooldown -= dt;
+  if (sq.blinkCooldown <= 0 && !sq.blinking) {
+    sq.blinking = true;
+    sq.blinkT = 0.12;
+    sq.blinkCooldown = rand(2.5, 5.5);
+  }
+  if (sq.blinking) {
+    sq.blinkT -= dt;
+    if (sq.blinkT <= 0) sq.blinking = false;
+  }
+
+  if (sq.stateT >= sq.stateDur) {
+    sq.stateT = 0;
+    const r = Math.random();
+    if (sq.state === 'idle') {
+      if (r < 0.6) {
+        sq.state = 'skitter';
+        sq.stateDur = rand(0.5, 1.3);
+        sq.dir = Math.random() < 0.5 ? -1 : 1;
+        sq.vx = sq.dir * rand(70, 115);
+      } else {
+        sq.state = 'sit';
+        sq.stateDur = rand(2, 4);
+      }
+    } else if (sq.state === 'skitter') {
+      sq.state = Math.random() < 0.5 ? 'idle' : 'sit';
+      sq.stateDur = rand(1.5, 3.5);
+      sq.vx = 0;
+    } else {
+      sq.state = 'idle';
+      sq.stateDur = rand(1, 2.5);
+    }
+  }
+
+  if (sq.state === 'skitter') {
+    sq.x += sq.vx * dt;
+    const margin = canvas.width * 0.05;
+    if (sq.x < margin) { sq.x = margin; sq.dir = 1; sq.vx = Math.abs(sq.vx); }
+    if (sq.x > canvas.width - margin) { sq.x = canvas.width - margin; sq.dir = -1; sq.vx = -Math.abs(sq.vx); }
+  }
+}
+
+function drawVox(ctx, x, y, w, h, main, light, dark) {
+  ctx.fillStyle = main;
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = light;
+  ctx.fillRect(x, y, w, Math.max(1, h * 0.22));
+  ctx.fillStyle = dark;
+  ctx.fillRect(x + w * 0.8, y, Math.max(1, w * 0.2), h);
+}
+
+function drawSquirrel(sq, u, groundY, t) {
+  const bobFreq = sq.state === 'skitter' ? 10 : sq.state === 'idle' ? 2 : 0;
+  const bobAmp  = sq.state === 'skitter' ? 1.4 : sq.state === 'idle' ? 0.6 : 0.2;
+  const bob = Math.sin(t * bobFreq + sq.seed) * bobAmp * u * 0.15;
+  const sitDrop = sq.state === 'sit' ? u * 0.8 : 0;
+
+  ctx.save();
+  ctx.translate(sq.x, groundY - bob + sitDrop);
+  ctx.scale(sq.dir, 1);
+
+  // ground shadow
+  const shadowW = u * (sq.state === 'sit' ? 4.2 : 3.6);
+  ctx.fillStyle = 'rgba(10,8,5,0.4)';
+  ctx.beginPath();
+  ctx.ellipse(0, 0.3 * u, shadowW / 2, u * 0.35, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // legs
+  const legWobble = sq.state === 'skitter' ? Math.sin(t * 10 + sq.seed) * u * 0.4 : 0;
+  const legH = sq.state === 'sit' ? u * 0.6 : u * 1.6 + legWobble;
+  drawVox(ctx, -1.2 * u, -legH, 1.3 * u, legH, C.bodyMain, C.bodyLight, C.bodyDark);
+  drawVox(ctx, 0.2 * u, -legH, 1.3 * u, legH, C.bodyMain, C.bodyLight, C.bodyDark);
+
+  // body (stacked rows = pixel-oval silhouette)
+  const bodyRows = [2, 3.4, 4.4, 4.8, 4.6, 4, 3.2];
+  let ry = -legH;
+  for (let i = 0; i < bodyRows.length; i++) {
+    ry -= u;
+    const w = bodyRows[i] * u;
+    drawVox(ctx, -w / 2, ry, w, u, i < 2 ? C.bodyLight : C.bodyMain, C.bodyLight, C.bodyDark);
+  }
+  const bodyTopY = ry;
+
+  // belly patch
+  drawVox(ctx, -0.9 * u, -legH - 1 * u, 1.8 * u, u, C.bellyMain, C.bellyLight, C.bellyMain);
+  drawVox(ctx, -0.7 * u, -legH - 2 * u, 1.6 * u, u, C.bellyMain, C.bellyLight, C.bellyMain);
+
+  // tail — curved stack of segments arcing up over the back
+  const pivotX = -2 * u, pivotY = -legH - 3.5 * u;
+  const segs = [
+    [-1.0, 0, 2.0], [-2.0, -1.0, 2.0], [-2.6, -2.4, 1.9], [-2.2, -3.8, 1.8],
+    [-1.2, -4.8, 1.7], [0.2, -5.2, 1.6], [1.4, -5.0, 1.4]
+  ];
+  const swayFreq = sq.state === 'skitter' ? 5 : 2.2;
+  const swayMul = sq.state === 'sit' ? 0.4 : 1;
+  for (let i = 0; i < segs.length; i++) {
+    const [dx, dy, sz] = segs[i];
+    const sway = Math.sin(t * swayFreq + sq.seed + i * 0.6) * (0.15 * i) * u * swayMul;
+    const col = i < 2 ? C.tailBase : i < 5 ? C.tailMid : C.tailTip;
+    drawVox(ctx, pivotX + dx * u - (sz * u) / 2 + sway, pivotY + dy * u - (sz * u) / 2, sz * u, sz * u, col, C.tailTip, C.tailBase);
+  }
+
+  // head
+  const headRows = [2.6, 3.6, 3.2];
+  const headForward = 0.6 * u;
+  let hy = bodyTopY;
+  for (let i = 0; i < headRows.length; i++) {
+    hy -= u;
+    const w = headRows[i] * u;
+    drawVox(ctx, headForward - w / 2, hy, w, u, C.bodyMain, C.bodyLight, C.bodyDark);
+  }
+  const headTopY = hy;
+
+  // ears
+  drawVox(ctx, headForward - 1.6 * u, headTopY - 0.2 * u, 1.1 * u, 1.1 * u, C.earColor, C.bodyLight, C.bodyDark);
+  drawVox(ctx, headForward + 0.5 * u, headTopY - 0.2 * u, 1.1 * u, 1.1 * u, C.earColor, C.bodyLight, C.bodyDark);
+
+  // snout + nose
+  drawVox(ctx, headForward + 1.3 * u, bodyTopY - 2.1 * u, 1.3 * u, 0.9 * u, C.bodyMain, C.bodyLight, C.bodyDark);
+  drawVox(ctx, headForward + 2.4 * u, bodyTopY - 1.9 * u, 0.5 * u, 0.5 * u, C.noseColor, C.noseColor, C.noseColor);
+
+  // eye (blinks)
+  if (!sq.blinking) {
+    drawVox(ctx, headForward + 0.9 * u, bodyTopY - 2.3 * u, 0.55 * u, 0.55 * u, C.eyeColor, C.eyeColor, C.eyeColor);
+  } else {
+    ctx.fillStyle = C.eyeColor;
+    ctx.fillRect(headForward + 0.85 * u, bodyTopY - 2.05 * u, 0.65 * u, u * 0.12);
+  }
+
+  // acorn snack while sitting
+  if (sq.state === 'sit') {
+    const nibble = Math.sin(t * 6) * 0.15 * u;
+    drawVox(ctx, headForward + 1.6 * u, bodyTopY - 1.2 * u + nibble, 0.9 * u, 0.7 * u, '#c9a25a', '#e6c17f', '#8a6a30');
+    drawVox(ctx, headForward + 1.6 * u, bodyTopY - 1.7 * u + nibble, 0.9 * u, 0.35 * u, C.tailBase, C.tailMid, C.tailBase);
+  }
+
+  ctx.restore();
+}
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const u = Math.max(6, Math.min(14, canvas.height / UNIT_DIVISOR));
+  const groundY = canvas.height * GROUND_Y_PCT;
+  const t = now / 1000;
+
+  for (const sq of squirrels) {
+    updateSquirrel(sq, dt);
+    drawSquirrel(sq, u, groundY, t);
+  }
+
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
