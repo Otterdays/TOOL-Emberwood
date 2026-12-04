@@ -1,22 +1,65 @@
-# Emberwood living wallpaper
+# Emberwood
 
-Custom Nordic forest artwork with two resting travelers, a procedural animated campfire, rising embers, flickering firelight, fireflies, and drifting valley mist. Both painted travelers breathe independently and occasionally shift their heads. A shared breeze moves foliage, leans the flames, and carries embers and mist. Everything runs locally, targeting approximately 30 frames per second.
+Emberwood is a local, animated Windows desktop wallpaper for [Lively Wallpaper](https://github.com/rocksdanister/lively). It turns a moonlit Nordic forest illustration into a quiet campsite scene, with two travelers beside a warm hearth.
 
-Open index.html in Edge to preview. Add `?preview=1` to its address for sound and shooting-star preview controls. Browser audio may require clicking Enable campfire sound. To apply updates to your desktop, run Apply-Wallpaper.ps1 (right-click > Run with PowerShell), or drag dist/Emberwood.zip into Lively and select it. Exit Lively from its system tray icon to restore your regular wallpaper.
+## What it includes
 
-In Lively, right-click Emberwood and choose Customize to adjust motion speed, ember count, mist, character movement, wind, shooting stars, campfire audio, and volume. Audio starts quietly at 22%; uncheck Campfire audio or set its volume to zero to mute. Lively's existing desktop-only audio and full-screen pause preferences still apply. The wallpaper also handles the host pause callback and page visibility changes.
+- A locally rendered campfire, glowing firelight, rising embers, fireflies, and drifting valley mist.
+- Gentle, independent breathing and small head shifts for the two painted travelers.
+- A shared breeze that moves the foliage, flame, embers, and mist.
+- Rare shooting stars across the exposed sky, behind the trees.
+- Adjustable motion and sound, with Lively's pause and audio preferences respected.
 
-Shooting stars first appear after 28–53 seconds of active playback, then every 55–125 seconds. They cross the exposed sky and are masked behind dark branches. Wide cover crops can hide this upper sky area. The characters use gentle image deformation, not a skeletal animation or new poses.
+The travelers move through subtle image deformation. They are not skeletal or fully rigged character animations.
 
-Campfire audio is an original locally synthesized 47.875-second stereo loop: low fire rumble and irregular woody crackles, with a short overlap at the loop seam. No recording service or external audio is used.
+## Install and use
 
-Layout: Lively package files stay at the root and are listed in tools/package-files.json. index.html links wallpaper.css and loads wallpaper-defaults.js (from LivelyProperties.json), forest-source.js (from forest.png), then wallpaper.js. tools/ holds build, pack, audio generation, and verification. dist/ holds the zip. media/ holds screenshots. backups/ holds prior snapshots. DOCS/ holds project status notes.
+### Install with Lively
 
-Artwork: forest.png, generated using the built-in image generation tool. Animation: wallpaper.js, rendered live using WebGL and Canvas. Source artwork is 1672 x 941, scaled to cover the display. forest-source.js is generated from the same unmodified PNG so WebGL works from local file URLs. Both live render layers cap their internal width for integrated graphics; the static image remains as a fallback if WebGL is unavailable.
+1. Install and open [Lively Wallpaper](https://github.com/rocksdanister/lively).
+2. Drag [`dist/Emberwood.zip`](dist/Emberwood.zip) into Lively and select it from the wallpaper library.
+3. To restore your regular wallpaper, exit Lively from its system tray icon.
 
-Development: `npm install`, `npm run build`, `python tools/generate-audio.py` (only when regenerating audio), then `npm test`. `npm run pack` writes dist/Emberwood.zip from the package file list. Node/Playwright and Python are development tools, not wallpaper runtime requirements. Verification checks CSS, JSON defaults, both shaders, animation frames, and ultrawide layout. Test images go to test-output/. Prior wallpaper files are retained in backups/.
+### Apply a local project update
 
-Generation prompt: Create a gorgeous 16:9 desktop wallpaper illustration inspired closely by the supplied Valheim forest reference. Deep teal enchanted Nordic forest at night, enormous trees and mossy rocks, ferns, distant layered mist, two Viking travelers quietly sitting on rocks either side of a campfire, round shield and spear leaning on right rock. Rich painterly game key art, warm amber light on faces contrasting cinematic blue forest. No text, logo, UI, or border. Campfire hearth centered near 50% x, 80% y, containing glowing coals and charred logs but no tall flames or sparks, which are rendered live. Warm orange illumination on travelers and ground. Full bleed landscape.
+On Windows, run `Apply-Wallpaper.ps1` (right-click it and choose **Run with PowerShell**). The script rebuilds and copies the wallpaper package, then merges its controls into Lively's saved settings.
 
-Official player: https://github.com/rocksdanister/lively
-Command documentation: https://github.com/rocksdanister/lively/wiki/Command-Line-Controls
+### Preview in a browser
+
+Open `index.html` in Microsoft Edge. Add `?preview=1` to the address for preview sound and shooting-star controls. If the browser blocks audio autoplay, click **Enable campfire sound**.
+
+### Adjust settings
+
+In Lively, right-click Emberwood and choose **Customize**. Available controls cover motion speed, ember count, mist, character movement, wind, shooting stars, campfire audio, and volume. Audio starts at 22%; disable **Campfire audio** or set volume to zero to mute. Lively's desktop-only audio and full-screen pause settings also apply.
+
+Shooting stars begin after 28–53 seconds of active playback and recur every 55–125 seconds. Some wide display crops may hide the exposed sky where they appear.
+
+## Technical notes
+
+- The wallpaper runs from local HTML, CSS, JavaScript, WebGL, Canvas, and audio files. It has no network dependencies at runtime.
+- Artwork is `forest.png` (1672 × 941). The artwork and effects share a cover transform so the hearth stays aligned across display shapes.
+- WebGL and Canvas render the effects; the static artwork remains visible if WebGL is unavailable. Rendering is capped for integrated graphics, with a target of about 30 FPS.
+- `forest-source.js` is generated from the unchanged PNG for local-file WebGL use. `wallpaper-defaults.js` is generated from `LivelyProperties.json`.
+- The campfire is an original, locally synthesized 47.875-second stereo loop with a short overlap at the loop seam.
+- Runtime files stay at the project root. `tools/package-files.json` is the canonical Lively package file list; `dist/Emberwood.zip` is built from that list.
+
+### Development
+
+Requirements: Node.js, npm, Python (only to regenerate audio), and the development Playwright dependency.
+
+```powershell
+npm install
+npm run build
+npm test
+npm run pack
+```
+
+Run `python tools/generate-audio.py` only when regenerating `campfire.wav`. `npm test` runs the browser verification script; `npm run pack` rebuilds the distributable archive. Node, Playwright, and Python are development tools and are not needed to run the wallpaper.
+
+### Project map
+
+- `index.html`, `wallpaper.css`, `wallpaper.js` — wallpaper page, styling, and animation.
+- `forest.png`, `campfire.wav` — local artwork and audio.
+- `LivelyProperties.json` — Lively customization controls and generated defaults source.
+- `tools/` — build, verification, audio generation, and packaging scripts.
+- `media/` — project screenshots; `backups/` — retained wallpaper snapshots; `DOCS/` — design and status notes.

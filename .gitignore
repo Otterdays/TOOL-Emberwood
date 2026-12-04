@@ -1,4 +1,10 @@
+# Local development and generated output
 node_modules/
 test-output/
 backups/
 dist/package/
+
+# Windows and macOS metadata
+Thumbs.db
+Desktop.ini
+.DS_Store
