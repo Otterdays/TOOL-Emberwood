@@ -1,65 +1,172 @@
+<div align="center">
+
+<img src="./media/emberwood-v2-desktop.jpg" alt="Emberwood — moonlit Nordic forest campfire wallpaper with two resting travelers" width="100%" />
+
 # Emberwood
 
-Emberwood is a local, animated Windows desktop wallpaper for [Lively Wallpaper](https://github.com/rocksdanister/lively). It turns a moonlit Nordic forest illustration into a quiet campsite scene, with two travelers beside a warm hearth.
+**A local, animated Windows desktop wallpaper for [Lively Wallpaper](https://github.com/rocksdanister/lively).**
+<br />
+Moonlit Nordic forest atmosphere with WebGL firelight, breathing travelers, drifting valley mist, rare shooting stars, and a seamless stereo campfire loop — zero network requests at runtime.
 
-## What it includes
+<p>
+  <a href="https://github.com/Otterdays/TOOL-Emberwood/commits/main"><img src="https://img.shields.io/badge/Version-2.2.1.0-F59E0B?style=for-the-badge&labelColor=0B1320&logo=windows&logoColor=white" alt="Version 2.2.1.0" /></a>
+  <a href="#quick-start"><img src="https://img.shields.io/badge/Lively_Wallpaper-Ready-38BDF8?style=for-the-badge&labelColor=0B1320&logo=windows11&logoColor=white" alt="Lively Wallpaper Ready" /></a>
+  <a href="#how-it-works"><img src="https://img.shields.io/badge/WebGL_%2B_Canvas-30_FPS_Cap-FB7185?style=for-the-badge&labelColor=0B1320&logo=webgl&logoColor=white" alt="WebGL and Canvas" /></a>
+  <a href="#how-it-works"><img src="https://img.shields.io/badge/Runtime-100%25_Offline-10B981?style=for-the-badge&labelColor=0B1320&logo=shield&logoColor=white" alt="100% Offline Runtime" /></a>
+  <a href="https://github.com/Otterdays/TOOL-Emberwood/stargazers"><img src="https://img.shields.io/github/stars/Otterdays/TOOL-Emberwood?style=for-the-badge&labelColor=0B1320&color=F59E0B&logo=github&logoColor=white" alt="GitHub Stars" /></a>
+  <a href="https://github.com/Otterdays/TOOL-Emberwood/commits/main"><img src="https://img.shields.io/github/last-commit/Otterdays/TOOL-Emberwood?style=for-the-badge&labelColor=0B1320&color=38BDF8" alt="Last Commit" /></a>
+</p>
 
-- A locally rendered campfire, glowing firelight, rising embers, fireflies, and drifting valley mist.
-- Gentle, independent breathing and small head shifts for the two painted travelers.
-- A shared breeze that moves the foliage, flame, embers, and mist.
-- Rare shooting stars across the exposed sky, behind the trees.
-- Adjustable motion and sound, with Lively's pause and audio preferences respected.
+<p align="center">
+  <a href="#highlights">Highlights</a> &nbsp;·&nbsp;
+  <a href="#how-it-works">How It Works</a> &nbsp;·&nbsp;
+  <a href="#quick-start">Quick Start</a> &nbsp;·&nbsp;
+  <a href="#controls">Controls</a> &nbsp;·&nbsp;
+  <a href="#project-structure">Project Structure</a>
+</p>
 
-The travelers move through subtle image deformation. They are not skeletal or fully rigged character animations.
+</div>
 
-## Install and use
+---
 
-### Install with Lively
+## Highlights
+
+| Feature | Detail |
+| :--- | :--- |
+| **Layered Campfire Scene** | Locally rendered flame flicker, warm ground firelight, rising embers, fireflies, and drifting valley mist over `forest.png` (`1672 × 941`). |
+| **Living Travelers** | Subtle, independent breathing and slight head shifts via feathered image deformation masks (not skeletal/rigged animation). |
+| **Shared Forest Breeze** | A single wind signal drives foliage sway, flame lean, ember drift, and valley mist in sync. |
+| **Rare Shooting Stars** | Cross the exposed night sky behind the trees after 28–53 s of playback, recurring every 55–125 s. |
+| **Synthesized Stereo Audio** | Original 47.875-second seamless campfire loop (`campfire.wav`) with overlap seam; respects Lively's pause and mute preferences. |
+| **Laptop-Friendly Budget** | Targets ~30 FPS for integrated graphics and falls back gracefully to the static artwork if WebGL is unavailable. |
+
+---
+
+## How It Works
+
+All runtime assets stay at the repository root with zero external CDN or network calls. `tools/build.cjs` encodes the artwork and Lively property defaults into local JavaScript bundles so `file:///` WebGL rendering works cleanly inside Lively and Microsoft Edge.
+
+```mermaid
+flowchart LR
+  props["LivelyProperties.json"] --> build["tools/build.cjs"]
+  png["forest.png"] --> build
+  build --> defaults["wallpaper-defaults.js"]
+  build --> source["forest-source.js"]
+  html["index.html"] --> css["wallpaper.css"]
+  html --> defaults
+  html --> source
+  html --> js["wallpaper.js"]
+  html --> wav["campfire.wav"]
+  js --> gl["WebGL (living + fire)"]
+  js --> cv["Canvas (sparks, mist, stars)"]
+  manifest["tools/package-files.json"] --> pack["tools/pack.cjs"]
+  manifest --> apply["Apply-Wallpaper.ps1"]
+  pack --> zip["dist/Emberwood.zip"]
+```
+
+---
+
+## Quick Start
+
+### Install in Lively Wallpaper
 
 1. Install and open [Lively Wallpaper](https://github.com/rocksdanister/lively).
-2. Drag [`dist/Emberwood.zip`](dist/Emberwood.zip) into Lively and select it from the wallpaper library.
-3. To restore your regular wallpaper, exit Lively from its system tray icon.
+2. Drag [`dist/Emberwood.zip`](./dist/Emberwood.zip) into the Lively window and select **Emberwood** from your library.
+3. To restore your previous desktop wallpaper, exit Lively from the Windows system tray icon.
 
-### Apply a local project update
+<details>
+<summary><strong>Apply a Local Project Update (PowerShell)</strong></summary>
 
-On Windows, run `Apply-Wallpaper.ps1` (right-click it and choose **Run with PowerShell**). The script rebuilds and copies the wallpaper package, then merges its controls into Lively's saved settings.
+On Windows, right-click [`Apply-Wallpaper.ps1`](./Apply-Wallpaper.ps1) and choose **Run with PowerShell**. The script rebuilds and copies the package files defined in [`tools/package-files.json`](./tools/package-files.json), then merges controls into Lively's saved settings.
 
-### Preview in a browser
+</details>
 
-Open `index.html` in Microsoft Edge. Add `?preview=1` to the address for preview sound and shooting-star controls. If the browser blocks audio autoplay, click **Enable campfire sound**.
+<details>
+<summary><strong>Preview Directly in a Browser</strong></summary>
 
-### Adjust settings
+Open [`index.html`](./index.html) in Microsoft Edge. Append `?preview=1` to the URL to show preview-only sound and shooting-star test controls. If the browser blocks autoplay, click **Enable campfire sound**.
 
-In Lively, right-click Emberwood and choose **Customize**. Available controls cover motion speed, ember count, mist, character movement, wind, shooting stars, campfire audio, and volume. Audio starts at 22%; disable **Campfire audio** or set volume to zero to mute. Lively's desktop-only audio and full-screen pause settings also apply.
+</details>
 
-Shooting stars begin after 28–53 seconds of active playback and recur every 55–125 seconds. Some wide display crops may hide the exposed sky where they appear.
+---
 
-## Technical notes
+## Controls
 
-- The wallpaper runs from local HTML, CSS, JavaScript, WebGL, Canvas, and audio files. It has no network dependencies at runtime.
-- Artwork is `forest.png` (1672 × 941). The artwork and effects share a cover transform so the hearth stays aligned across display shapes.
-- WebGL and Canvas render the effects; the static artwork remains visible if WebGL is unavailable. Rendering is capped for integrated graphics, with a target of about 30 FPS.
-- `forest-source.js` is generated from the unchanged PNG for local-file WebGL use. `wallpaper-defaults.js` is generated from `LivelyProperties.json`.
-- The campfire is an original, locally synthesized 47.875-second stereo loop with a short overlap at the loop seam.
-- Runtime files stay at the project root. `tools/package-files.json` is the canonical Lively package file list; `dist/Emberwood.zip` is built from that list.
+Right-click **Emberwood** inside Lively and choose **Customize**. All controls map directly from [`LivelyProperties.json`](./LivelyProperties.json):
 
-### Development
+| Control | Type | Default | Range | Effect |
+| :--- | :--- | :---: | :---: | :--- |
+| **Campfire audio** | Checkbox | `true` | `true` / `false` | Enables or mutes the local stereo campfire loop |
+| **Campfire volume** | Slider | `22` | `0` – `100` | Audio playback level (step `1`) |
+| **Breathing and head movement** | Slider | `65` | `0` – `100` | Subtle traveler deformation intensity (step `1`) |
+| **Embers** | Slider | `70` | `0` – `110` | Active rising spark count (step `1`) |
+| **Forest breeze** | Slider | `55` | `0` – `100` | Shared wind strength for foliage, flame, embers, and mist (step `1`) |
+| **Motion speed** | Slider | `1` | `0.25` – `2` | Global animation speed multiplier (step `0.05`) |
+| **Occasional shooting stars** | Checkbox | `true` | `true` / `false` | Toggles rare sky streaks behind the tree silhouettes |
+| **Valley mist** | Slider | `45` | `0` – `100` | Drifting fog density over the valley (step `1`) |
 
-Requirements: Node.js, npm, Python (only to regenerate audio), and the development Playwright dependency.
+> [!TIP]
+> Wide ultrawide display crops may trim the upper sky area where shooting stars travel. Lively's desktop-only audio and full-screen pause settings apply automatically.
+
+---
+
+## Development
+
+Requires **Node.js**, **npm**, **Playwright** (dev dependency), and **Python** (only if regenerating `campfire.wav`). None of these are required to run the finished wallpaper.
 
 ```powershell
 npm install
-npm run build
-npm test
-npm run pack
+npm run build   # Regenerates forest-source.js and wallpaper-defaults.js
+npm test      # Runs Playwright browser verification (tools/verify.cjs)
+npm run pack    # Rebuilds dist/Emberwood.zip from tools/package-files.json
 ```
 
-Run `python tools/generate-audio.py` only when regenerating `campfire.wav`. `npm test` runs the browser verification script; `npm run pack` rebuilds the distributable archive. Node, Playwright, and Python are development tools and are not needed to run the wallpaper.
+To regenerate the audio loop:
 
-### Project map
+```powershell
+python tools/generate-audio.py
+```
 
-- `index.html`, `wallpaper.css`, `wallpaper.js` — wallpaper page, styling, and animation.
-- `forest.png`, `campfire.wav` — local artwork and audio.
-- `LivelyProperties.json` — Lively customization controls and generated defaults source.
-- `tools/` — build, verification, audio generation, and packaging scripts.
-- `media/` — project screenshots; `backups/` — retained wallpaper snapshots; `DOCS/` — design and status notes.
+---
+
+## Project Structure
+
+```text
+TOOL-Emberwood/
+├── dist/
+│   └── Emberwood.zip          # Ready-to-import Lively Wallpaper package
+├── DOCS/                      # Architecture notes, changelog, style guide, SBOM
+├── media/                     # Desktop screenshots and preview renders
+├── tools/
+│   ├── build.cjs              # Generates forest-source.js and wallpaper-defaults.js
+│   ├── generate-audio.py      # Synthesizes the 47.875s seamless campfire.wav loop
+│   ├── pack.cjs               # Builds dist/Emberwood.zip from package-files.json
+│   ├── package-files.json     # Canonical runtime manifest for install & packaging
+│   └── verify.cjs             # Headless browser verification via Playwright
+├── AGENTS.md                  # Repository guidance for automated agents
+├── Apply-Wallpaper.ps1        # Windows PowerShell installer & settings merger
+├── campfire.wav               # Local stereo campfire audio loop
+├── CHANGELOG.md               # Release and iteration history
+├── forest-source.js           # Generated data-URI bundle for local WebGL loading
+├── forest.png                 # Source 1672x941 moonlit forest illustration
+├── index.html                 # Wallpaper entrypoint
+├── LivelyInfo.json            # Lively Wallpaper metadata manifest
+├── LivelyProperties.json      # Lively customization UI schema
+├── package.json               # Dev scripts (build, test, pack) & Playwright dep
+├── package-lock.json          # Locked npm dev dependency tree
+├── pixel-voxel-squirrel.html  # Standalone side experiment
+├── README.md                  # This document
+├── wallpaper-defaults.js      # Generated default control values
+├── wallpaper.css              # Presentation and preview overlay styles
+└── wallpaper.js               # WebGL shaders, Canvas particles, wind & audio engine
+```
+
+---
+
+<div align="center">
+
+<sub>See <a href="./CHANGELOG.md">CHANGELOG.md</a> and <a href="./DOCS/ARCHITECTURE.md">DOCS/ARCHITECTURE.md</a> for deeper implementation notes.</sub>
+<br /><br />
+<a href="#emberwood">Back to top ↑</a>
+
+</div>
